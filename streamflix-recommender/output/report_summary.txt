@@ -1,0 +1,120 @@
+==========================================================================
+   STREAMFLIX AI/ML MOVIE RECOMMENDATION SYSTEM — BENCHMARK & REPORT
+==========================================================================
+
+=== ANÁLISIS EXPLORATORIO DE DATOS (EDA) — STREAMFLIX ===
+Usuarios: 50 | Películas: 60 | Interacciones: 1088
+Rating promedio: 3.730 ± 1.059 | Tasa positiva (>=4.0): 54.3%
+Tasa promedio de finalización: 79.3% | Correlación Pearson (completion vs rating): 0.9660
+Tiempo promedio visto por segmento etario:
+  - 18-25 años: 91.8 min/película
+  - 26-35 años: 90.3 min/película
+  - 36-45 años: 96.2 min/película
+Top co-ocurrencias de géneros favoritos (usuarios que calificaron >= 4.0 ambos):
+  - Animación + Comedia: 16 usuarios
+  - Acción + Ciencia Ficción: 9 usuarios
+  - Ciencia Ficción + Drama: 9 usuarios
+  - Acción + Terror: 8 usuarios
+  - Drama + Terror: 8 usuarios
+
+=== ÁRBOL DE DECISIÓN ID3 (ENTROPÍA DE SHANNON & INFORMATION GAIN) ===
+[genreMatch?] (IG=0.6501, n=1088)
+  |-- genreMatch = EXACT
+  |   [movieQuality?] (IG=0.0496, n=678)
+  |     |-- movieQuality = HIGH
+  |     |   [userEngagement?] (IG=0.0712, n=64)
+  |     |     |-- userEngagement = HIGH
+  |     |     |   [directorAffinity?] (IG=0.3060, n=14)
+  |     |     |     |-- directorAffinity = HIGH
+  |     |     |     |   -> [RECOMENDAR | P=91.7% | n=10 (+10)]
+  |     |     |     |-- directorAffinity = LOW
+  |     |     |     |   -> [RECOMENDAR | P=50.0% | n=4 (+2)]
+  |     |     |-- userEngagement = MED
+  |     |     |   -> [RECOMENDAR | P=98.1% | n=50 (+50)]
+  |     |-- movieQuality = LOW
+  |     |   [decadeAffinity?] (IG=0.0648, n=237)
+  |     |     |-- decadeAffinity = CLOSE
+  |     |     |   [durationFit?] (IG=0.0210, n=203)
+  |     |     |     |-- durationFit = IDEAL
+  |     |     |     |   [directorAffinity?] (IG=0.0268, n=184)
+  |     |     |     |     |-- directorAffinity = HIGH
+  |     |     |     |     |   -> [RECOMENDAR | P=89.8% | n=86 (+78)]
+  |     |     |     |     |-- directorAffinity = LOW
+  |     |     |     |     |   -> [RECOMENDAR | P=76.0% | n=98 (+75)]
+  |     |     |     |-- durationFit = LONG
+  |     |     |     |   [userEngagement?] (IG=0.1670, n=19)
+  |     |     |     |     |-- userEngagement = HIGH
+  |     |     |     |     |   -> [RECOMENDAR | P=75.0% | n=10 (+8)]
+  |     |     |     |     |-- userEngagement = MED
+  |     |     |     |     |   -> [NO_RECOMENDAR | P=36.4% | n=9 (+3)]
+  |     |     |-- decadeAffinity = FAR
+  |     |     |   [durationFit?] (IG=0.0230, n=34)
+  |     |     |     |-- durationFit = IDEAL
+  |     |     |     |   [directorAffinity?] (IG=0.0055, n=33)
+  |     |     |     |     |-- directorAffinity = HIGH
+  |     |     |     |     |   -> [NO_RECOMENDAR | P=38.5% | n=11 (+4)]
+  |     |     |     |     |-- directorAffinity = LOW
+  |     |     |     |     |   -> [NO_RECOMENDAR | P=45.8% | n=22 (+10)]
+  |     |     |     |-- durationFit = LONG
+  |     |     |     |   -> [NO_RECOMENDAR | P=33.3% | n=1 (+0)]
+  |     |-- movieQuality = MED
+  |     |   [subGenreMatch?] (IG=0.0276, n=377)
+  |     |     |-- subGenreMatch = NO
+  |     |     |   -> [RECOMENDAR | P=50.0% | n=10 (+5)]
+  |     |     |-- subGenreMatch = YES
+  |     |     |   [durationFit?] (IG=0.0169, n=367)
+  |     |     |     |-- durationFit = IDEAL
+  |     |     |     |   [decadeAffinity?] (IG=0.0070, n=338)
+  |     |     |     |     |-- decadeAffinity = CLOSE
+  |     |     |     |     |   -> [RECOMENDAR | P=94.8% | n=304 (+289)]
+  |     |     |     |     |-- decadeAffinity = FAR
+  |     |     |     |     |   -> [RECOMENDAR | P=97.2% | n=34 (+34)]
+  |     |     |     |-- durationFit = LONG
+  |     |     |     |   [directorAffinity?] (IG=0.0988, n=29)
+  |     |     |     |     |-- directorAffinity = HIGH
+  |     |     |     |     |   -> [RECOMENDAR | P=88.2% | n=15 (+14)]
+  |     |     |     |     |-- directorAffinity = LOW
+  |     |     |     |     |   -> [RECOMENDAR | P=62.5% | n=14 (+9)]
+  |-- genreMatch = NONE
+  |   -> [NO_RECOMENDAR | P=0.2% | n=410 (+0)]
+
+Importancia de Características (Information Gain normalizado):
+  - genreMatch        :  88.39%
+  - movieQuality      :   4.20%
+  - decadeAffinity    :   2.21%
+  - directorAffinity  :   1.53%
+  - durationFit       :   1.40%
+  - subGenreMatch     :   1.30%
+  - userEngagement    :   0.97%
+
+=== ALGORITMOS RECURSIVOS & BENCHMARK DE MEMOIZACIÓN ===
+Taxonomía jerárquica construida: raíz='Catálogo StreamFlix' (3 macro-categorías)
+Búsqueda en Grafo de Similitud (profundidad=5, película inicial=#1, alcanzables=17):
+  - Recursión Ingenua   : 3,572 llamadas | 2.819 ms
+  - Recursión Memoizada : 218 llamadas | 0.417 ms
+  - Reducción de llamadas: 93.90% | Aceleración: 6.75x
+
+=== EJEMPLO DE RECOMENDACIONES TOP-5 PARA USUARIO DE MUESTRA ===
+Perfil: User#1 Camila Mendoza (18-25) | Géneros: [Ciencia Ficción, Acción] | Década: 2020s | Idioma: Español
+
+[A] Baseline StreamFlix (No personalizado):
+  1. [4.13 ★ | conf 79%] El Viaje del Espíritu Azul (Animación/Anime) — Tendencia global (popularidad 97%, rating medio 4.90) | pop=0.91
+  2. [4.18 ★ | conf 78%] Espejos Rotos (Drama/Psicológico) — Tendencia global (popularidad 95%, rating medio 4.80) | pop=0.90
+  3. [4.15 ★ | conf 78%] Taller de Sueños (Animación/Familiar) — Tendencia global (popularidad 95%, rating medio 4.70) | pop=0.90
+  4. [4.02 ★ | conf 78%] El Jardín de las Nubes (Animación/Anime) — Tendencia global (popularidad 94%, rating medio 4.80) | pop=0.88
+  5. [4.05 ★ | conf 78%] Susurros del Sótano (Terror/Sobrenatural) — Tendencia global (popularidad 93%, rating medio 4.50) | pop=0.88
+
+[B] Híbrido StreamFlix IA (CF 0.45 + Contenido 0.30 + ID3 0.25):
+  1. [4.86 ★ | conf 87%] Neón en Neo-Lima (Ciencia Ficción/Cyberpunk) — Ensamble IA: CF=4.96 + Contenido=5.00 (Ciencia Ficción/Cyberpunk) + ID3=95%
+  2. [4.79 ★ | conf 86%] Sombras de Silicio (Ciencia Ficción/Cyberpunk) — Ensamble IA: CF=4.86 + Contenido=4.93 (Ciencia Ficción/Cyberpunk) + ID3=95%
+  3. [4.72 ★ | conf 88%] Última Órbita (Ciencia Ficción/Ópera Espacial) — Ensamble IA: CF=4.66 + Contenido=5.00 (Ciencia Ficción/Ópera Espacial) + ID3=95%
+  4. [4.64 ★ | conf 88%] Crónicas de Orión (Ciencia Ficción/Ópera Espacial) — Ensamble IA: CF=4.48 + Contenido=5.00 (Ciencia Ficción/Ópera Espacial) + ID3=95%
+  5. [4.46 ★ | conf 80%] Agente en la Sombra (Acción/Espionaje) — Ensamble IA: CF=4.47 + Contenido=4.41 (Acción/Espionaje) + ID3=95%
+
+=== VALIDACIÓN CRUZADA 5-FOLD (PROMEDIO DE 5 PARTICIONES) ===
+  Baseline StreamFlix       | RMSE: 1.0631 | MAE: 0.9498 | P@5: 0.0647 | R@5: 0.1349 | F1@5: 0.0825 | NDCG@5: 0.0993 | Acc: 56.9% | CSAT: 61.4% | Watch: 83.2 min | Lat: 0.405 ms
+  Filtrado Colaborativo     | RMSE: 0.7020 | MAE: 0.5352 | P@5: 0.2238 | R@5: 0.4678 | F1@5: 0.2847 | NDCG@5: 0.3477 | Acc: 81.7% | CSAT: 78.5% | Watch: 99.2 min | Lat: 0.300 ms
+  Basado en Contenido       | RMSE: 0.8033 | MAE: 0.6299 | P@5: 0.2712 | R@5: 0.5875 | F1@5: 0.3472 | NDCG@5: 0.4417 | Acc: 71.5% | CSAT: 83.9% | Watch: 103.9 min | Lat: 0.515 ms
+  Árbol de Decisión (ID3)   | RMSE: 0.4257 | MAE: 0.3521 | P@5: 0.2776 | R@5: 0.5889 | F1@5: 0.3545 | NDCG@5: 0.4437 | Acc: 91.1% | CSAT: 83.9% | Watch: 103.5 min | Lat: 0.142 ms
+  Híbrido StreamFlix IA     | RMSE: 0.5950 | MAE: 0.4773 | P@5: 0.2768 | R@5: 0.5892 | F1@5: 0.3536 | NDCG@5: 0.4399 | Acc: 86.3% | CSAT: 84.2% | Watch: 104.3 min | Lat: 0.791 ms
+

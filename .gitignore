@@ -1,0 +1,8 @@
+streamflix-frontend/node_modules/
+streamflix-frontend/dist/
+streamflix-recommender/build/
+streamflix-recommender/data/streamflix.db
+cloudflared.exe
+*.docx
+*.pdf
+__pycache__/

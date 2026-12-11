@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamFlix — Motor Híbrido de Recomendación en Java 21</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR (ORIGINAL EDITORIAL LAYOUT) ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="#" class="brand" id="brandHome">
+          <span class="brand-bar"></span>
+          <div>
+            <div class="brand-name">STREAMFLIX</div>
+            <div class="brand-sub">Motor IA · Java 21</div>
+          </div>
+        </a>
+
+        <!-- Active User Profile Card -->
+        <div class="profile-box">
+          <div class="profile-box-label">Perfil activo</div>
+          <select id="userSelect" title="Cambiar perfil de usuario"></select>
+          <button class="btn-outline btn-full" id="btnOpenNewUser">+ Nuevo usuario (Cold-Start)</button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="side-nav" aria-label="Navegación principal">
+          <button class="nav-btn active" data-view="home">
+            <span class="nav-idx">01</span> Descubrir
+          </button>
+          <button class="nav-btn" data-view="catalog">
+            <span class="nav-idx">02</span> Catálogo completo
+          </button>
+          <button class="nav-btn" data-view="favorites">
+            <span class="nav-idx">03</span> Mi biblioteca <span class="badge-count" id="favCount">0</span>
+          </button>
+          <button class="nav-btn nav-ai" data-view="ai-panel">
+            <span class="nav-idx">04</span> Laboratorio IA &amp; 5-Fold
+          </button>
+        </nav>
+      </div>
+
+      <!-- Live Java Telemetry Footer in Sidebar -->
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span class="status-dot"></span>
+          <span>Servidor Java 21 activo</span>
+        </div>
+        <div class="telemetry-mini" id="sidebarTelemetry">
+          Motor: <strong>Híbrido IA</strong><br />
+          Latencia: <strong>-- ms</strong>
+        </div>
+        <div class="student-credit">
+          SENATI CFP Piura · PIAD-428<br />
+          Jorge J. Guerrero Rentería
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-area">
+      <!-- Slim Top Utility Bar -->
+      <header class="topbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Buscar por título, director, género o etiqueta..." autocomplete="off" />
+        </div>
+        <div class="engine-bar-inline">
+          <span class="engine-label">Algoritmo:</span>
+          <div class="engine-pills" id="enginePills">
+            <button class="pill active" data-engine="hybrid">Híbrido IA</button>
+            <button class="pill" data-engine="baseline">Baseline Actual</button>
+            <button class="pill" data-engine="collaborative">Colaborativo (k=10)</button>
+            <button class="pill" data-engine="content">Contenido</button>
+            <button class="pill" data-engine="tree">Árbol ID3</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ==================== VIEW: HOME (DESCUBRIR) ==================== -->
+        <section id="view-home" class="view active">
+          <!-- Cold-Start Alert -->
+          <div class="coldstart-banner hidden" id="coldStartBanner">
+            <strong>Respaldo Cold-Start activo (0 títulos vistos):</strong> El motor Java activó la búsqueda recursiva sobre la taxonomía <code>GenreNode</code> y el perfil basado en contenido. Califica cualquier película para reentrenar el modelo en vivo.
+          </div>
+
+          <!-- Editorial Feature Spotlight -->
+          <div class="spotlight" id="heroBanner">
+            <div class="spotlight-copy">
+              <div class="spotlight-eyebrow" id="heroBadges"></div>
+              <h1 class="spotlight-title" id="heroTitle">Cargando catálogo...</h1>
+              <p class="spotlight-meta" id="heroMeta"></p>
+              <p class="spotlight-reason" id="heroExplanation"></p>
+              <div class="spotlight-actions">
+                <button class="btn-primary" id="heroDetailBtn">Abrir ficha y calificar</button>
+                <button class="btn-secondary" id="heroFavBtn">Guardar en biblioteca</button>
+                <button class="btn-link" id="heroAiPanelBtn">Inspeccionar métricas 5-Fold &#8594;</button>
+              </div>
+            </div>
+            <div class="spotlight-poster" id="heroPoster"></div>
+          </div>
+
+          <!-- Active Engine Recommendations -->
+          <div class="section-header">
+            <div>
+              <h2 id="recSectionTitle">Selección personalizada</h2>
+              <p class="section-sub" id="recSectionSub">Ordenamiento recursivo <code>recursiveMergeSort()</code> O(n log n) en tiempo real</p>
+            </div>
+            <div class="engine-telemetry" id="engineTelemetry">Latencia: <strong>-- ms</strong></div>
+          </div>
+          <div class="movie-grid" id="recommendedGrid"></div>
+
+          <!-- Side-by-Side: Baseline vs Hybrid -->
+          <div class="compare-panel">
+            <div class="section-header">
+              <div>
+                <h2>Comparativa en directo: Sistema Actual vs Motor Híbrido IA</h2>
+                <p class="section-sub">Contraste inmediato entre el ranking global sin personalización y el ensamble IA para el perfil activo</p>
+              </div>
+            </div>
+            <div class="compare-grid">
+              <div class="compare-col compare-baseline">
+                <div class="compare-col-head">
+                  <span class="tag-muted">Sistema actual (Baseline)</span>
+                  <span class="compare-metric">RMSE 1.0631 · P@5 0.0647</span>
+                </div>
+                <ol class="compare-list" id="compareBaselineList"></ol>
+              </div>
+              <div class="compare-col compare-hybrid">
+                <div class="compare-col-head">
+                  <span class="tag-accent">Propuesta Híbrido IA</span>
+                  <span class="compare-metric">RMSE 0.5950 (-44%) · P@5 0.2768 (+328%)</span>
+                </div>
+                <ol class="compare-list" id="compareHybridList"></ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recursive Taxonomy Explorer -->
+          <div class="section-header" style="margin-top: 2.2rem;">
+            <div>
+              <h2>Exploración por Taxonomía Recursiva (<code>GenreNode</code> DFS)</h2>
+              <p class="section-sub">Cada filtro invoca <code>collectMoviesRecursive()</code> recorriendo el árbol jerárquico en Java</p>
+            </div>
+          </div>
+          <div class="taxonomy-pills" id="taxonomyPills"></div>
+          <div class="movie-grid" id="taxonomyGrid" style="margin-top: 1rem;"></div>
+        </section>
+
+        <!-- ==================== VIEW: CATALOG ==================== -->
+        <section id="view-catalog" class="view">
+          <div class="section-header">
+            <div>
+              <h2>Catálogo Completo de Películas</h2>
+              <p class="section-sub" id="catalogSub">60 películas en 6 géneros y 12 subgéneros</p>
+            </div>
+            <div class="catalog-controls">
+              <select id="catalogGenreFilter">
+                <option value="ALL">Todos los géneros</option>
+              </select>
+              <select id="catalogSort">
+                <option value="rating">Mejor calificadas</option>
+                <option value="popularity">Más populares</option>
+                <option value="year">Más recientes</option>
+                <option value="title">Alfabético (A-Z)</option>
+              </select>
+            </div>
+          </div>
+          <div class="movie-grid" id="catalogGrid"></div>
+        </section>
+
+        <!-- ==================== VIEW: FAVORITES (MI BIBLIOTECA) ==================== -->
+        <section id="view-favorites" class="view">
+          <div class="section-header">
+            <div>
+              <h2>Mi Biblioteca (Favoritos y Calificaciones)</h2>
+              <p class="section-sub" id="favSub">Títulos guardados o puntuados por el perfil activo</p>
+            </div>
+          </div>
+          <div class="movie-grid" id="favoritesGrid"></div>
+
+          <!-- Dynamic recommendations triggered by the user's library -->
+          <div class="section-header" style="margin-top: 2.2rem;">
+            <div>
+              <h2>Recomendadas a partir de tu biblioteca</h2>
+              <p class="section-sub">Calculadas al vuelo por <code>HybridRecommender</code> combinando tus calificaciones, usuarios similares y el Árbol ID3</p>
+            </div>
+          </div>
+          <div class="movie-grid" id="favoritesRecGrid"></div>
+        </section>
+
+        <!-- ==================== VIEW: AI LAB ==================== -->
+        <section id="view-ai-panel" class="view">
+          <div class="section-header">
+            <div>
+              <h2>Laboratorio IA y Validación Cruzada 5-Fold</h2>
+              <p class="section-sub">Resultados reales emitidos por <code>CrossValidator</code>, <code>DecisionTreeClassifier</code> y <code>RecursiveRecommenderUtils</code></p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="panel-card">
+            <h3>Comparativa de los 5 Modelos (Validación Cruzada 5-Fold)</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="cvTable">
+                <thead>
+                  <tr>
+                    <th>Modelo</th>
+                    <th>RMSE</th>
+                    <th>MAE</th>
+                    <th>P@5</th>
+                    <th>R@5</th>
+                    <th>F1@5</th>
+                    <th>NDCG@5</th>
+                    <th>Accuracy</th>
+                    <th>CSAT Est.</th>
+                    <th>Visualización</th>
+                    <th>Latencia</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="two-col-panels">
+            <div class="panel-card">
+              <h3>Relevancia de Atributos — Árbol de Decisión ID3 (Ganancia de Información)</h3>
+              <div id="featureBars" class="feature-bars"></div>
+            </div>
+
+            <div class="panel-card">
+              <h3>Benchmark de Recursividad — Grafo de Similitud (Profundidad = 5)</h3>
+              <div id="recursionStats" class="recursion-stats"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Árbol de Decisión ID3 Entrenado (<code>DecisionTreeClassifier.formatTree()</code>)</h3>
+            <pre class="code-box" id="decisionTreePre"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOVIE DETAILS & RATING ==================== -->
+  <div class="modal-backdrop hidden" id="movieModal">
+    <div class="modal-card modal-lg">
+      <button class="modal-close" id="closeMovieModal" aria-label="Cerrar">&times;</button>
+      <div class="modal-movie-layout">
+        <div class="modal-poster" id="modalPoster"></div>
+        <div class="modal-info">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle">Título</h2>
+          <p class="modal-meta" id="modalMeta"></p>
+          <p class="modal-explanation" id="modalExplanation"></p>
+          <div class="modal-tags" id="modalTags"></div>
+
+          <div class="rating-box">
+            <div class="rating-box-head">
+              <strong>Califica esta película (reentrena los 5 motores Java en vivo):</strong>
+              <span id="currentRatingLabel">Sin calificar</span>
+            </div>
+            <div class="star-picker" id="starPicker">
+              <button data-star="1" title="1 estrella">&#9733;</button>
+              <button data-star="2" title="2 estrellas">&#9733;</button>
+              <button data-star="3" title="3 estrellas">&#9733;</button>
+              <button data-star="4" title="4 estrellas">&#9733;</button>
+              <button data-star="5" title="5 estrellas">&#9733;</button>
+            </div>
+            <div class="modal-action-row">
+              <button class="btn-secondary" id="modalFavBtn">Guardar en biblioteca</button>
+            </div>
+          </div>
+
+          <div class="similar-section">
+            <div class="similar-head">
+              <h4>Títulos relacionados (DFS Recursivo con Memoización)</h4>
+              <span class="similar-meta" id="similarMeta"></span>
+            </div>
+            <div class="similar-strip" id="similarStrip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW USER (COLD-START) ==================== -->
+  <div class="modal-backdrop hidden" id="newUserModal">
+    <div class="modal-card modal-sm">
+      <button class="modal-close" id="closeNewUserModal" aria-label="Cerrar">&times;</button>
+      <h2>Nuevo Perfil (Demostración Cold-Start)</h2>
+      <p class="section-sub" style="margin-bottom: 1rem;">Registra un usuario sin historial para verificar el respaldo recursivo sobre <code>GenreNode</code>.</p>
+      <form id="newUserForm" class="form-stack">
+        <label>
+          <span>Nombre completo</span>
+          <input type="text" id="newUserName" placeholder="Ej. Jorge Guerrero" required />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Rango de edad</span>
+            <select id="newUserAge">
+              <option value="18-25">18-25</option>
+              <option value="26-35">26-35</option>
+              <option value="36-45">36-45</option>
+            </select>
+          </label>
+          <label>
+            <span>Década preferida</span>
+            <select id="newUserDecade">
+              <option value="2020">2020s</option>
+              <option value="2010">2010s</option>
+              <option value="2000">2000s</option>
+              <option value="1990">1990s</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Géneros de interés</span>
+          <div class="genre-checkboxes" id="newUserGenres">
+            <label class="chk-pill"><input type="checkbox" value="Ciencia Ficción" checked /> Ciencia Ficción</label>
+            <label class="chk-pill"><input type="checkbox" value="Acción" checked /> Acción</label>
+            <label class="chk-pill"><input type="checkbox" value="Drama" /> Drama</label>
+            <label class="chk-pill"><input type="checkbox" value="Comedia" /> Comedia</label>
+            <label class="chk-pill"><input type="checkbox" value="Terror" /> Terror</label>
+            <label class="chk-pill"><input type="checkbox" value="Animación" /> Animación</label>
+          </div>
+        </label>
+        <button type="submit" class="btn-primary btn-full" style="margin-top:0.5rem;">Crear Perfil y Calcular Recomendaciones</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

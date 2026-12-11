@@ -1,0 +1,11 @@
+streamflix-frontend/node_modules
+streamflix-frontend/dist
+streamflix-recommender/build
+streamflix-recommender/data/streamflix.db
+streamflix-recommender/output
+cloudflared.exe
+*.docx
+*.pdf
+*.py
+diagrams/
+.git

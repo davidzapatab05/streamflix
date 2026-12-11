@@ -1,0 +1,135 @@
+{
+  "eda": {
+    "userCount": 50,
+    "movieCount": 60,
+    "interactionCount": 1088,
+    "meanRating": 3.7299,
+    "stdRating": 1.0588,
+    "positiveRate": 0.5432,
+    "meanCompletionRate": 0.7935,
+    "pearsonCompletionVsRating": 0.9660,
+    "avgWatchMinutesByAgeGroup": {
+      "18-25": 91.81,
+      "26-35": 90.27,
+      "36-45": 96.22
+    },
+    "topGenreCoOccurrences": [
+      {"genreA": "Animación", "genreB": "Comedia", "sharedUsers": 16},
+      {"genreA": "Acción", "genreB": "Ciencia Ficción", "sharedUsers": 9},
+      {"genreA": "Ciencia Ficción", "genreB": "Drama", "sharedUsers": 9},
+      {"genreA": "Acción", "genreB": "Terror", "sharedUsers": 8},
+      {"genreA": "Drama", "genreB": "Terror", "sharedUsers": 8}
+    ]
+  },
+  "featureImportances": {
+    "genreMatch": 0.8839,
+    "movieQuality": 0.0420,
+    "decadeAffinity": 0.0221,
+    "directorAffinity": 0.0153,
+    "durationFit": 0.0140,
+    "subGenreMatch": 0.0130,
+    "userEngagement": 0.0097
+  },
+  "recursionBenchmark": {
+    "maxDepth": 5,
+    "startMovieId": 1,
+    "reachableMoviesCount": 17,
+    "naiveCalls": 3572,
+    "memoizedCalls": 218,
+    "naiveTimeMs": 2.8189,
+    "memoizedTimeMs": 0.4174,
+    "callReductionPercent": 93.90,
+    "speedupFactor": 6.75
+  },
+  "crossValidation5Fold": [
+    {
+      "modelName": "Baseline StreamFlix",
+      "rmse": 1.0631,
+      "mae": 0.9498,
+      "precisionAt5": 0.0647,
+      "recallAt5": 0.1349,
+      "f1At5": 0.0825,
+      "ndcgAt5": 0.0993,
+      "accuracy": 0.5689,
+      "trainTimeMs": 0.330,
+      "avgRecommendLatencyMs": 0.4055,
+      "estimatedSatisfactionCsat": 61.43,
+      "estimatedWatchTimeMin": 83.19
+    },
+    {
+      "modelName": "Filtrado Colaborativo",
+      "rmse": 0.7020,
+      "mae": 0.5352,
+      "precisionAt5": 0.2238,
+      "recallAt5": 0.4678,
+      "f1At5": 0.2847,
+      "ndcgAt5": 0.3477,
+      "accuracy": 0.8171,
+      "trainTimeMs": 4.285,
+      "avgRecommendLatencyMs": 0.3002,
+      "estimatedSatisfactionCsat": 78.49,
+      "estimatedWatchTimeMin": 99.24
+    },
+    {
+      "modelName": "Basado en Contenido",
+      "rmse": 0.8033,
+      "mae": 0.6299,
+      "precisionAt5": 0.2712,
+      "recallAt5": 0.5875,
+      "f1At5": 0.3472,
+      "ndcgAt5": 0.4417,
+      "accuracy": 0.7151,
+      "trainTimeMs": 3.216,
+      "avgRecommendLatencyMs": 0.5147,
+      "estimatedSatisfactionCsat": 83.86,
+      "estimatedWatchTimeMin": 103.88
+    },
+    {
+      "modelName": "Árbol de Decisión (ID3)",
+      "rmse": 0.4257,
+      "mae": 0.3521,
+      "precisionAt5": 0.2776,
+      "recallAt5": 0.5889,
+      "f1At5": 0.3545,
+      "ndcgAt5": 0.4437,
+      "accuracy": 0.9108,
+      "trainTimeMs": 2.943,
+      "avgRecommendLatencyMs": 0.1424,
+      "estimatedSatisfactionCsat": 83.86,
+      "estimatedWatchTimeMin": 103.53
+    },
+    {
+      "modelName": "Híbrido StreamFlix IA",
+      "rmse": 0.5950,
+      "mae": 0.4773,
+      "precisionAt5": 0.2768,
+      "recallAt5": 0.5892,
+      "f1At5": 0.3536,
+      "ndcgAt5": 0.4399,
+      "accuracy": 0.8631,
+      "trainTimeMs": 6.870,
+      "avgRecommendLatencyMs": 0.7914,
+      "estimatedSatisfactionCsat": 84.17,
+      "estimatedWatchTimeMin": 104.26
+    }
+  ],
+  "sampleRecommendations": {
+    "userId": 1,
+    "userName": "Camila Mendoza",
+    "preferredGenres": ["Ciencia Ficción", "Acción"],
+    "baselineTop5": [
+      {"movieId": 52, "title": "El Viaje del Espíritu Azul", "genre": "Animación", "subGenre": "Anime", "predictedScore": 4.1330, "confidence": 0.7895, "explanation": "Tendencia global (popularidad 97%, rating medio 4.90) | pop=0.91"},
+      {"movieId": 26, "title": "Espejos Rotos", "genre": "Drama", "subGenre": "Psicológico", "predictedScore": 4.1823, "confidence": 0.7825, "explanation": "Tendencia global (popularidad 95%, rating medio 4.80) | pop=0.90"},
+      {"movieId": 57, "title": "Taller de Sueños", "genre": "Animación", "subGenre": "Familiar", "predictedScore": 4.1459, "confidence": 0.7825, "explanation": "Tendencia global (popularidad 95%, rating medio 4.70) | pop=0.90"},
+      {"movieId": 51, "title": "El Jardín de las Nubes", "genre": "Animación", "subGenre": "Anime", "predictedScore": 4.0176, "confidence": 0.7790, "explanation": "Tendencia global (popularidad 94%, rating medio 4.80) | pop=0.88"},
+      {"movieId": 41, "title": "Susurros del Sótano", "genre": "Terror", "subGenre": "Sobrenatural", "predictedScore": 4.0518, "confidence": 0.7755, "explanation": "Tendencia global (popularidad 93%, rating medio 4.50) | pop=0.88"}
+    ],
+    "hybridTop5": [
+      {"movieId": 1, "title": "Neón en Neo-Lima", "genre": "Ciencia Ficción", "subGenre": "Cyberpunk", "predictedScore": 4.8560, "confidence": 0.8682, "explanation": "Ensamble IA: CF=4.96 + Contenido=5.00 (Ciencia Ficción/Cyberpunk) + ID3=95%"},
+      {"movieId": 3, "title": "Sombras de Silicio", "genre": "Ciencia Ficción", "subGenre": "Cyberpunk", "predictedScore": 4.7932, "confidence": 0.8599, "explanation": "Ensamble IA: CF=4.86 + Contenido=4.93 (Ciencia Ficción/Cyberpunk) + ID3=95%"},
+      {"movieId": 8, "title": "Última Órbita", "genre": "Ciencia Ficción", "subGenre": "Ópera Espacial", "predictedScore": 4.7212, "confidence": 0.8775, "explanation": "Ensamble IA: CF=4.66 + Contenido=5.00 (Ciencia Ficción/Ópera Espacial) + ID3=95%"},
+      {"movieId": 7, "title": "Crónicas de Orión", "genre": "Ciencia Ficción", "subGenre": "Ópera Espacial", "predictedScore": 4.6429, "confidence": 0.8753, "explanation": "Ensamble IA: CF=4.48 + Contenido=5.00 (Ciencia Ficción/Ópera Espacial) + ID3=95%"},
+      {"movieId": 12, "title": "Agente en la Sombra", "genre": "Acción", "subGenre": "Espionaje", "predictedScore": 4.4585, "confidence": 0.7965, "explanation": "Ensamble IA: CF=4.47 + Contenido=4.41 (Acción/Espionaje) + ID3=95%"}
+    ]
+  }
+}
