@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Ping StreamFlix /api/health
         env:
-          TARGET_URL: ${{ vars.RENDER_URL || 'https://streamflix-ia.onrender.com' }}
+          TARGET_URL: ${{ vars.RENDER_URL || 'https://streamflix-o7hg.onrender.com' }}
         run: |
           echo "Haciendo ping a ${TARGET_URL}/api/health ..."
           STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 45 "${TARGET_URL}/api/health" || echo "000")
